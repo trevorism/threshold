@@ -1,3 +1,10 @@
+## 0.10.0
+
+Verify access tokens with the shared `TokenVerifier` (micronaut-utility-beans 2.3.0): RS256 tokens signed by a key in
+auth's published key set are accepted alongside legacy HS512 tokens, which still need `signingKey`.
+
+Upgrade datastore-client to 4.2.1, secure-http-utils to 3.3.0 and gradle-acceptance-plugin to 3.0.2.
+
 ## 0.9.1
 
 Update dependencies and move to versioning plugin.
