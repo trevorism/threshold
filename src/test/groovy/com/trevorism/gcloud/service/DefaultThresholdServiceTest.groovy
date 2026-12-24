@@ -1,15 +1,19 @@
 package com.trevorism.gcloud.service
 
 import com.trevorism.data.Repository
+import com.trevorism.data.exception.DataOperationException
 import com.trevorism.data.model.filtering.ComplexFilter
 import com.trevorism.data.model.filtering.SimpleFilter
 import com.trevorism.data.model.paging.PageRequest
 import com.trevorism.data.model.sorting.ComplexSort
 import com.trevorism.data.model.sorting.Sort
 import com.trevorism.gcloud.model.MetricThreshold
+import com.trevorism.http.util.InvalidRequestException
 import com.trevorism.https.SecureHttpClient
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+
+import static org.junit.jupiter.api.Assertions.assertThrows
 
 
 class DefaultThresholdServiceTest {
@@ -35,6 +39,24 @@ class DefaultThresholdServiceTest {
         assert service.getById("1")
         assert !service.getById("blah")
 
+    }
+
+    @Test
+    void testGetByIdOfAMissingThresholdIsNull() {
+        service.repository = repositoryWhoseGetFailsWith(404)
+        assert service.getById("deleted") == null
+    }
+
+    @Test
+    void testGetByIdRethrowsOtherDatastoreFailures() {
+        service.repository = repositoryWhoseGetFailsWith(500)
+        assertThrows(DataOperationException) { service.getById("1") }
+    }
+
+    private static Repository<MetricThreshold> repositoryWhoseGetFailsWith(int statusCode) {
+        return [get: { String id ->
+            throw new DataOperationException("Unable to HTTP GET", new InvalidRequestException(new RuntimeException(), statusCode))
+        }] as Repository<MetricThreshold>
     }
 
     @Test
