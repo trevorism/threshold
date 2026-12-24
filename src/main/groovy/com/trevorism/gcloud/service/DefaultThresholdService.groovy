@@ -2,14 +2,18 @@ package com.trevorism.gcloud.service
 
 import com.trevorism.data.PingingDatastoreRepository
 import com.trevorism.data.Repository
+import com.trevorism.data.exception.DataOperationException
 import com.trevorism.data.model.filtering.FilterBuilder
 import com.trevorism.data.model.filtering.FilterConstants
 import com.trevorism.data.model.filtering.SimpleFilter
 import com.trevorism.gcloud.model.MetricThreshold
+import com.trevorism.http.util.InvalidRequestException
 import com.trevorism.https.SecureHttpClient
 
 @jakarta.inject.Singleton
 class DefaultThresholdService implements ThresholdService{
+
+    private static final int NOT_FOUND = 404
 
     private Repository<MetricThreshold> repository
 
@@ -25,7 +29,19 @@ class DefaultThresholdService implements ThresholdService{
 
     @Override
     MetricThreshold getById(String id) {
-        repository.get(id)
+        try {
+            return repository.get(id)
+        } catch (DataOperationException e) {
+            if (isNotFound(e)) {
+                return null
+            }
+            throw e
+        }
+    }
+
+    private static boolean isNotFound(DataOperationException e) {
+        Throwable cause = e.cause
+        return cause instanceof InvalidRequestException && cause.statusCode == NOT_FOUND
     }
 
     @Override

@@ -1,3 +1,8 @@
+## 0.13.1
+
+An invalid threshold is refused with 400 and the validation message, and fetching a threshold that does not exist
+returns 404; both used to return 500.
+
 ## 0.13.0
 
 Use micronaut-utility-beans 3.0.2 and secure-http-utils 3.4.0: an app token is fetched once per process, shared by
