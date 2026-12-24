@@ -1,6 +1,6 @@
 runtime: java25
 service: threshold
-entrypoint: java -jar threshold-all.jar
+entrypoint: java -XX:TieredStopAtLevel=1 -XX:AOTCache=app.aot -jar threshold-all.jar
 handlers:
   - url: /.*
     secure: always
